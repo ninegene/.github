@@ -6,7 +6,7 @@ Shared AI-agent context and the **starting point for developer setup** for the r
 
 - [AGENTS.md](AGENTS.md): context for AI coding agents about the local workspace
 - [repo-settings/](repo-settings/README.md): JSON defaults and a check/apply helper for new repos: GitHub Free-compatible settings, `main`, and squash-only PR merges
-- [.agent/skills/](.agent/skills/): shared workspace skills, including [GitHub Wiki maintenance](.agent/skills/github-wiki/SKILL.md)
+- `.agent/skills/`: workspace-specific skills (none at present). Shared skills such as [GitHub Wiki maintenance](https://github.com/winmetta/agent-skills/tree/main/skills/github-wiki) come from the [winmetta/agent-skills](https://github.com/winmetta/agent-skills) catalog
 - [link-workspace.sh](link-workspace.sh): sets up the local workspace (symlinks into the workspace root)
 - [bootstrap-dev-env.sh](bootstrap-dev-env.sh): installs the shared developer tools (macOS only for now)
 - [ninegene.code-workspace](ninegene.code-workspace): shared VS Code workspace settings and tasks
@@ -22,14 +22,14 @@ I also have experience with **Terraform** for provisioning cloud resources on **
 
 The shared workspace file configures formatting, linting and type checking for each language:
 
-| Language | Format | Lint / type check |
-| --- | --- | --- |
-| Bash | shfmt | ShellCheck |
-| JavaScript / TypeScript | Prettier (only where a repo has a Prettier config) | ESLint, TypeScript |
-| Python (managed with uv) | Ruff | Ruff, Pyright |
-| Go | gofmt (golang.go) | gopls with staticcheck |
-| Elixir / Erlang | `mix format` (ElixirLS) | ElixirLS with Dialyzer, erlang-ls |
-| Terraform | `terraform fmt` (HashiCorp Terraform extension) | Terraform language server, validate on save |
+| Language                 | Format                                             | Lint / type check                           |
+| ------------------------ | -------------------------------------------------- | ------------------------------------------- |
+| Bash                     | shfmt                                              | ShellCheck                                  |
+| JavaScript / TypeScript  | Prettier (only where a repo has a Prettier config) | ESLint, TypeScript                          |
+| Python (managed with uv) | Ruff                                               | Ruff, Pyright                               |
+| Go                       | gofmt (golang.go)                                  | gopls with staticcheck                      |
+| Elixir / Erlang          | `mix format` (ElixirLS)                            | ElixirLS with Dialyzer, erlang-ls           |
+| Terraform                | `terraform fmt` (HashiCorp Terraform extension)    | Terraform language server, validate on save |
 
 ## Developer setup
 
@@ -62,13 +62,10 @@ gh repo clone ninegene/.github
 ├── .vscode/extensions.json -> ../.github/.vscode/extensions.json
 ├── ninegene.code-workspace -> .github/ninegene.code-workspace
 ├── AGENTS.md -> .github/AGENTS.md
-├── .agent/skills/github-wiki -> ../../.github/.agent/skills/github-wiki
-├── .agents/skills/github-wiki -> ../../.github/.agent/skills/github-wiki
-├── .claude/skills/github-wiki -> ../../.github/.agent/skills/github-wiki
 └── <repo-name>/                      # other repos, cloned as needed
 ```
 
-Skills are maintained once in `.github/.agent/skills/<name>/`. The script creates a per-skill link in the workspace's `.agent/skills/`, plus the discovery locations used by [Codex](https://developers.openai.com/codex/skills), [GitHub Copilot](https://docs.github.com/en/copilot/reference/customization-cheat-sheet) (`.agents/skills/`), and [Claude](https://code.claude.com/docs/en/skills) (`.claude/skills/`). Re-run it after adding a shared skill. Existing conflicting paths are skipped and reported instead of overwritten.
+Workspace-specific skills (none at present) are maintained once in `.github/.agent/skills/<name>/`. The script creates a per-skill link in the workspace's `.agent/skills/`, plus the discovery locations used by [Codex](https://developers.openai.com/codex/skills), [GitHub Copilot](https://docs.github.com/en/copilot/reference/customization-cheat-sheet) (`.agents/skills/`), and [Claude](https://code.claude.com/docs/en/skills) (`.claude/skills/`). Re-run it after adding one. Existing conflicting paths are skipped and reported instead of overwritten.
 
 #### Open the workspace in VS Code
 
