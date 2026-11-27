@@ -7,6 +7,9 @@
       "path": "."
     },
     {
+      "path": "../.github.wiki"
+    },
+    {
       "path": "../shell-explain"
     },
     {
