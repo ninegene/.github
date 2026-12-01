@@ -18,10 +18,13 @@ link() {
 migrate_old_links() {
 	local workspace="$1" repo_name="$2" path="$1/.vscode"
 	if [[ -d "$path" && ! -L "$path" && -L "$path/extensions.json" ]] &&
-		[[ "$(readlink "$path/extensions.json")" == "../$repo_name/.vscode/extensions.json" ]] &&
-		[[ -z "$(find "$path" -mindepth 1 -maxdepth 1 ! -name extensions.json -print -quit)" ]]; then
+		[[ "$(readlink "$path/extensions.json")" == "../$repo_name/.vscode/extensions.json" ]]; then
 		rm "$path/extensions.json"
-		rmdir "$path"
+		if [[ -z "$(find "$path" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
+			rmdir "$path"
+		else
+			ln -s "../$repo_name/.vscode-base/extensions.json" "$path/extensions.json"
+		fi
 	fi
 	path="$workspace/AGENTS.md"
 	if [[ -L "$path" && "$(readlink "$path")" == "$repo_name/AGENTS.md" ]]; then

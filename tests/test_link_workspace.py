@@ -49,7 +49,10 @@ class WorkspaceLinkTests(unittest.TestCase):
         result = self.migrate()
         self.assertIn("skipped", result.stderr)
         self.assertEqual((self.root / ".vscode/settings.json").read_text(), "{}")
-        self.assertTrue((self.root / ".vscode/extensions.json").is_symlink())
+        self.assertEqual(
+            (self.root / ".vscode/extensions.json").readlink(),
+            Path("../.github/.vscode-base/extensions.json"),
+        )
         self.assertEqual((self.root / "AGENTS.md").read_text(), "custom instructions")
         self.assertEqual((self.root / "ninegene.code-workspace").read_text(), "custom workspace")
 
