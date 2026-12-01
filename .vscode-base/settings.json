@@ -1,25 +1,4 @@
 {
-  // Shared ninegene VS Code workspace. Linked into the workspace root by
-  // link-workspace.sh. Open it with: code ninegene.code-workspace
-  // Recommended extensions live in .vscode/extensions.json.
-  "folders": [
-    {
-      "path": "."
-    },
-    {
-      "path": "../.github.wiki"
-    },
-    {
-      "path": "../shell-explain"
-    },
-    {
-      "path": "../shell-lab"
-    },
-    {
-      "path": "../dev-practice"
-    }
-  ],
-  "settings": {
     // --- General ---------------------------------------------------------
     // Whitespace and line endings come from the shared .editorconfig.
     "files.eol": "\n",
@@ -193,24 +172,4 @@
 
     // Find the nested repos for Source Control.
     "git.repositoryScanMaxDepth": 2,
-  },
-  "tasks": {
-    "version": "2.0.0",
-    "tasks": [
-      {
-        "label": "Bootstrap dev environment (shared tools)",
-        "type": "shell",
-        "command": "./.github/bootstrap-dev-env.sh",
-        "problemMatcher": [],
-        "presentation": { "reveal": "always", "panel": "dedicated" },
-      },
-      {
-        "label": "Lint shell scripts (shellcheck + shfmt)",
-        "type": "shell",
-        "command": "shellcheck .github/*.sh && shfmt -d .github/*.sh",
-        "problemMatcher": [],
-        "presentation": { "reveal": "always", "panel": "shared" },
-      },
-    ],
-  },
-}
+  }
