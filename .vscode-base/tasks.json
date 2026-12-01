@@ -1,0 +1,19 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Bootstrap dev environment (shared tools)",
+        "type": "shell",
+        "command": "./.github/bootstrap-dev-env.sh",
+        "problemMatcher": [],
+        "presentation": { "reveal": "always", "panel": "dedicated" },
+      },
+      {
+        "label": "Lint shell scripts (shellcheck + shfmt)",
+        "type": "shell",
+        "command": "shellcheck .github/*.sh && shfmt -d .github/*.sh",
+        "problemMatcher": [],
+        "presentation": { "reveal": "always", "panel": "shared" },
+      },
+    ],
+  }

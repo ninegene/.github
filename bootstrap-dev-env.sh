@@ -3,7 +3,7 @@
 #
 # Installs the tools shared by every ninegene repo: Xcode Command Line Tools,
 # Homebrew, git, curl, gh, shellcheck, shfmt, nvm, uv, VS Code (plus every extension
-# listed in .github/.vscode/extensions.json), Go, Elixir (with Erlang), Terraform,
+# listed in .github/.vscode-base/extensions.json), Go, Elixir (with Erlang), Terraform,
 # AWS CLI, Azure CLI, Google Cloud CLI, Claude Code, Codex CLI and Antigravity CLI.
 #
 # Only the steps everything else depends on (platform check, Command Line Tools,
@@ -21,9 +21,9 @@ VSCODE_APP="/Applications/Visual Studio Code.app"
 # "name:command[:app path]"; the command (or app) is what we look for to skip installs.
 BREW_FORMULAE=(git:git curl:curl gh:gh shellcheck:shellcheck shfmt:shfmt uv:uv go:go elixir:elixir awscli:aws azure-cli:az hashicorp/tap/terraform:terraform)
 BREW_CASKS=("visual-studio-code:code:$VSCODE_APP" claude-code:claude codex:codex antigravity-cli:agy gcloud-cli:gcloud)
-# Extensions to install: every ID in .vscode/extensions.json next to this script.
+# Extensions to install: every ID in .vscode-base/extensions.json next to this script.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-EXTENSIONS_FILE="$SCRIPT_DIR/.vscode/extensions.json"
+EXTENSIONS_FILE="$SCRIPT_DIR/.vscode-base/extensions.json"
 
 # "what failed|how to fix it" lines, reported at the end.
 FAILURES=()
@@ -190,7 +190,7 @@ install_vscode_extensions() {
 		return
 	fi
 	if [[ ! -f "$EXTENSIONS_FILE" ]]; then
-		record_failure "VS Code extensions ($EXTENSIONS_FILE not found)" "restore .vscode/extensions.json, then re-run"
+		record_failure "VS Code extensions ($EXTENSIONS_FILE not found)" "restore .vscode-base/extensions.json, then re-run"
 		return
 	fi
 	local installed ext
