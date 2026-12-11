@@ -36,7 +36,7 @@ Workspace-specific skills (none at present) work with Claude, Codex, and GitHub 
 
 ## 3. Discovering repositories
 
-This file intentionally does **not** list repositories, apart from the personal site (§2) and the archived ones noted below, which agents must not work on. Repos get created, archived, cloned, and deleted over time, so any list here would go stale. Discover the current state instead:
+This file intentionally does **not** list repositories, apart from the personal site (§2), the archived ones noted below, which agents must not work on, and the local dev port registry in §4, the one list that must be kept current. Repos get created, archived, cloned, and deleted over time, so any list here would go stale. Discover the current state instead:
 
 - **Archived repos:** `bootstrap` (an old dotfiles and machine-setup repo) is archived and read-only; its role is now covered by `winmetta/bootstrap-dev-env`. Read it for reference only. Don't open PRs against it, change its files (including a local clone), or unarchive it. Check any other repo with `isArchived` before working in it: `gh repo list` includes archived repos unless you add `--no-archived`.
 - **Local clones:** each subdirectory of the workspace root that contains a `.git/` is a clone. Which repos are cloned varies by machine and over time.
