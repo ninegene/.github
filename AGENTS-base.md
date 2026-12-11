@@ -36,7 +36,7 @@ Workspace-specific skills (none at present) work with Claude, Codex, and GitHub 
 
 ## 3. Discovering repositories
 
-This file intentionally does **not** list repositories, apart from the personal site (§2) and the archived ones noted below, which agents must not work on. Repos get created, archived, cloned, and deleted over time, so any list here would go stale. Discover the current state instead:
+This file intentionally does **not** list repositories, apart from the personal site (§2), the archived ones noted below, which agents must not work on, and the local dev port registry in §4, the one list that must be kept current. Repos get created, archived, cloned, and deleted over time, so any list here would go stale. Discover the current state instead:
 
 - **Archived repos:** `bootstrap` (an old dotfiles and machine-setup repo) is archived and read-only; its role is now covered by `winmetta/bootstrap-dev-env`. Read it for reference only. Don't open PRs against it, change its files (including a local clone), or unarchive it. Check any other repo with `isArchived` before working in it: `gh repo list` includes archived repos unless you add `--no-archived`.
 - **Local clones:** each subdirectory of the workspace root that contains a `.git/` is a clone. Which repos are cloned varies by machine and over time.
@@ -53,6 +53,7 @@ This file intentionally does **not** list repositories, apart from the personal 
 - **Location:** clone or create every `ninegene` repo directly under the workspace root as `<workspace>/<repo-name>/`, using the GitHub repo name as the directory name.
 - **Agent docs:** every repo should have its own `AGENTS.md` (current Claude Code reads it directly, so no `CLAUDE.md` is needed). Cover what the repo is, commands, architecture, and conventions specific to that repo.
 - **Task runner:** when a repo needs a task file, prefer `just` with a `justfile` for commands such as setup, lint, test and release. Use `make` / `Makefile` only when make is a better fit, such as C or C++ builds that benefit from file dependencies and incremental compilation.
+- **Local ports:** every repo with a dev server or an API uses its own fixed port from the registry in "Local dev ports" below, so servers from different repos can run at the same time. A new repo takes the next unused block and adds it to the registry in the same change that creates the server. Never use a framework default (Astro's 4321, Vite's 5173, 3000, 8000, 8080, 8787) in repo config.
 - **Shell utilities:** prefer GNU Coreutils (the GNU project, not uutils), sed, grep, Findutils, Gawk, Diffutils, tar, patch, gzip and wget for consistent development commands on macOS and Linux. Activate mise (or use `mise exec -- <command>`) and verify the implementation with `<command> --version` when GNU-specific behavior matters. Bootstrap code that runs before these tools are installed must work with the system utilities; keep OS-specific operations explicit and test on both platforms.
 - **Visibility:** choose per repo. Anything with credentials, personal data, or private notes is **private**. Never commit secrets. Use env vars or local config files listed in `.gitignore`.
 - **Default branch:** use `main` for new repositories. Initialize explicitly with `git init -b main`; do not rely on a machine's Git default. Do not rename branches in existing repositories without authorization. The separate GitHub Wiki clone's `master` branch is unaffected.
@@ -60,6 +61,35 @@ This file intentionally does **not** list repositories, apart from the personal 
 - **Ask whether a new repo belongs on ninegene.com.** When creating a new repository under the `ninegene` account (not a fork or a third-party clone), ask the user whether it should be listed on the personal site (§2), and if so with which status, and whether to link its source (only for a public repo). Don't add it without a yes. If yes, add its entry in `ninegene.com` as a separate change in that repo, following its `AGENTS.md`.
 - **Dependency updates:** use GitHub's built-in Dependabot, not a third-party app. Add `.github/dependabot.yml` with monthly version updates for each ecosystem the repo uses (npm, pip, GitHub Actions, Docker, ...), so outdated packages still get PRs even when nobody checks, in a small monthly batch rather than a weekly stream. Monthly applies to version updates only: Dependabot security updates, once enabled in the repo settings, arrive when an advisory is published, whatever the schedule. Dependabot doesn't read `mise.toml`, so for runtimes and CLIs pinned there (Node.js, Python, Pulumi, ...) add a scheduled workflow that compares them with the newest LTS or release and keeps an issue open while they are behind; `ninegene/ninegene.com` (`scripts/check-versions.mjs`, `.github/workflows/version-check.yml`) is the reference. Dependabot's PRs go through the same review and CI as any other PR; their titles come from Dependabot and don't end with the branch name, which is fine.
 - **Third-party clones:** the workspace may also contain clones of repos owned by other people (e.g. cheatsheets, plugin collections). Treat them as **read-only references**: don't edit, commit, or push in them, and don't apply this file's conventions to them. Their `origin` is not under `ninegene`.
+
+### Local dev ports
+
+Each repo that serves something locally owns one block of ten ports in the range 4400-4499, laid out the same way everywhere:
+
+| Offset       | Use                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------- |
+| `+0`         | Dev server and preview (Astro serves both from `server.port`, so run one at a time) |
+| `+1`         | Spare for the repo (a second service, an API next to the site)                      |
+| `+2`         | Automated browser or end-to-end tests                                               |
+| `+3` to `+9` | Unassigned                                                                          |
+
+| Block     | Repo                                                                        | Dev and preview | Tests                                                           |
+| --------- | --------------------------------------------------------------------------- | --------------- | --------------------------------------------------------------- |
+| 4400-4409 | [ninegene/ninegene.com](https://github.com/ninegene/ninegene.com)           | 4400            | none                                                            |
+| 4410-4419 | [ninegene/shell-explain](https://github.com/ninegene/shell-explain)         | 4410            | 4412 (the test script picks a free port and falls back to this) |
+| 4420-4429 | [ninegene/sqlite-lab](https://github.com/ninegene/sqlite-lab)               | 4420            | none                                                            |
+| 4430-4439 | [ninegene/computer-literacy](https://github.com/ninegene/computer-literacy) | 4430            | 4432                                                            |
+| 4440-4499 | Unused: next free block is **4440**                                         |                 |                                                                 |
+
+Rules:
+
+- **New repo:** pick the next free block (4440, then 4450, and so on), set the port in the repo's config (for Astro, `server: { host: '127.0.0.1', port }` and `vite: { server: { strictPort: true } }`), mention it in the repo's README and `AGENTS.md`, and add a row to the table above in a `.github` PR. Before choosing, run `lsof -iTCP -sTCP:LISTEN -nP | grep ':44'` to see what is already listening.
+- **Fail, don't drift:** set `strictPort` (or the framework's equivalent) so a busy port is an error, not a silent switch to the next port that another repo owns.
+- **Bind to `127.0.0.1`,** not all interfaces.
+- **Docker and APIs:** publish container ports on the repo's block too, for example `127.0.0.1:4441:8080`. Keep the port inside the container as it is.
+- **Third-party clones** keep their own ports; they are read-only references (see "Third-party clones" above).
+- **Retired repos:** remove the row when the repo is archived or deleted; do not reuse a block while the old config could still exist on a machine.
+- **Public repo:** the registry holds ports only, no hostnames or credentials (§1).
 
 ## 5. Working in this workspace (for AI agents)
 
